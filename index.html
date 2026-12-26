@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PROCENZA — blokovi za mail</title>
 <link rel="icon" href="assets/icon-32.png">
-<link rel="stylesheet" href="panel.css?v=4">
+<link rel="stylesheet" href="panel.css?v=5">
 <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
 </head>
 <body>
@@ -15,7 +15,7 @@
       <img src="assets/icon-32.png" alt="" width="24" height="24">
       <div>
         <div class="glava-ime">PROCENZA</div>
-        <div class="glava-pod">Boje i blokovi za mail · v4</div>
+        <div class="glava-pod">Boje i blokovi za mail · v5</div>
       </div>
     </header>
 
@@ -31,6 +31,13 @@
     </section>
 
     <section class="odjeljak">
+      <h2>Cijeli mail</h2>
+      <button class="gumb gumb-sirok" id="uskladi" type="button">Uskladi mail s brandom</button>
+      <p class="sitno">Font i boje u tekstu koji si napisao. Citirani mail, potpis i blokovi ostaju kakvi jesu.</p>
+      <button class="tekst-gumb" id="ponisti" type="button" hidden>Poništi usklađivanje</button>
+    </section>
+
+    <section class="odjeljak">
       <h2>Napomena <span class="pomoc">označeni tekst ide u okvir</span></h2>
       <div class="napomene" id="napomene"></div>
     </section>
@@ -38,6 +45,14 @@
     <section class="odjeljak">
       <h2>Blokovi <span class="pomoc">označeni tekst ide u blok</span></h2>
       <div class="blokovi" id="blokovi"></div>
+    </section>
+
+    <section class="odjeljak">
+      <h2>Odredba propisa <span class="pomoc">označeni tekst je citat</span></h2>
+      <div class="rok-forma">
+        <label class="puno">Članak i propis<input type="text" id="odr-oznaka" placeholder="čl. 266. st. 1. ZJN 2016"></label>
+        <button class="gumb" id="odr-ubaci" type="button">Ubaci odredbu</button>
+      </div>
     </section>
 
     <section class="odjeljak">
@@ -64,7 +79,7 @@
   </section>
 </div>
 
-<script src="blokovi.js?v=4"></script>
-<script src="panel.js?v=4"></script>
+<script src="blokovi.js?v=5"></script>
+<script src="panel.js?v=5"></script>
 </body>
 </html>

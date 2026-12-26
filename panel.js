@@ -135,6 +135,52 @@
     return { html: d.innerHTML, redovi: P.redoviIzHtml(d.innerHTML) };
   }
 
+  /* ---------- usklađivanje cijelog maila ---------- */
+  var prijeUskladivanja = null;
+
+  function tijeloHtml() {
+    return new Promise(function (ok, ne) {
+      item().body.getAsync(Office.CoercionType.Html, function (r) {
+        r.status === Office.AsyncResultStatus.Succeeded ? ok(r.value) : ne(r.error);
+      });
+    });
+  }
+  function postaviTijelo(html) {
+    return new Promise(function (ok, ne) {
+      item().body.setAsync(html, { coercionType: Office.CoercionType.Html }, function (r) {
+        r.status === Office.AsyncResultStatus.Succeeded ? ok() : ne(r.error);
+      });
+    });
+  }
+
+  function uskladiMail() {
+    if (!uOutlooku) {
+      var m = $('demo-mail'), staro = m.innerHTML;
+      var n = P.uskladi(m);
+      if (!n) return poruka('Mail je već usklađen.');
+      prijeUskladivanja = staro; $('ponisti').hidden = false;
+      return poruka('Mail je usklađen s brandom.');
+    }
+    provjeriHtml().then(tijeloHtml).then(function (html) {
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var n = P.uskladi(doc.body);
+      if (!n) { poruka('Mail je već usklađen.'); return; }
+      var novo = '<html>' + doc.head.outerHTML + doc.body.outerHTML + '</html>';
+      return postaviTijelo(novo).then(function () {
+        prijeUskladivanja = html; $('ponisti').hidden = false;
+        poruka('Mail je usklađen s brandom.');
+      });
+    }).catch(greska);
+  }
+
+  function ponistiUskladivanje() {
+    if (prijeUskladivanja === null) return;
+    var staro = prijeUskladivanja;
+    var gotovo = function () { prijeUskladivanja = null; $('ponisti').hidden = true; poruka('Vraćeno kako je bilo.'); };
+    if (!uOutlooku) { $('demo-mail').innerHTML = staro; return gotovo(); }
+    postaviTijelo(staro).then(gotovo, greska);
+  }
+
   /* ---------- gradnja panela ---------- */
   function gumb(roditelj, klasa, html, naslov, akcija) {
     var b = document.createElement('button');
@@ -187,6 +233,14 @@
       '<span class="blok-ikona ik-' + x[0] + '"></span><span><span class="blok-ime">' + x[1] + '</span><span class="blok-opis">' + x[2] + '</span></span>',
       null, function () { primijeni(x[3], x[1]); });
   });
+
+  $('odr-ubaci').addEventListener('mousedown', function (e) { if (!uOutlooku) e.preventDefault(); });
+  $('odr-ubaci').addEventListener('click', function () {
+    var oznaka = $('odr-oznaka').value.trim();
+    primijeni(function (r) { return P.odredba(oznaka, r); }, 'Odredba');
+  });
+  $('uskladi').addEventListener('click', uskladiMail);
+  $('ponisti').addEventListener('click', ponistiUskladivanje);
 
   $('rok-ubaci').addEventListener('mousedown', function (e) { if (!uOutlooku) e.preventDefault(); });
   $('rok-ubaci').addEventListener('click', function () {

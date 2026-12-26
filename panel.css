@@ -105,6 +105,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--sky); outli
   linear-gradient(var(--sky),var(--sky)) 4px 12px/9px 2px no-repeat,
   linear-gradient(var(--line),var(--line)) 13px 12px/17px 2px no-repeat, #fff; }
 
+.gumb-sirok { width: 100%; }
+.sitno { margin: 6px 0 4px; font-size: 11px; line-height: 15px; color: var(--slate-500); }
 .rok-forma { display: grid; grid-template-columns: 1fr 90px; gap: 8px; padding-bottom: 12px; }
 .rok-forma label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--slate-500); }
 .rok-forma .puno, .rok-forma .gumb { grid-column: 1 / -1; }

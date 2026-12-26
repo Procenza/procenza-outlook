@@ -245,6 +245,89 @@ var P = (function () {
     ) + IZA;
   }
 
+
+  /* Odredba propisa: oznaka članka u mono fontu, citat ispod.
+     Ako prvi označeni red izgleda kao oznaka članka, a ima ih više, on postaje oznaka. */
+  var OZNAKA_CLANKA = /^(čl\.|članak|clanak|točka|toč\.|st\.|stavak|pravilnik|zjn)/i;
+  function odredba(oznaka, redovi) {
+    redovi = (redovi || []).slice();
+    if (!oznaka && redovi.length > 1 && OZNAKA_CLANKA.test(tekst(redovi[0]))) oznaka = tekst(redovi.shift());
+    oznaka = oznaka || 'čl. [X]. ZJN 2016';
+    redovi = ili(redovi, ['Tekst odredbe koju citiramo.']);
+    var zadnji = redovi.length - 1;
+    var citat = redovi.map(function (r, i) {
+      var t = tekst(r);
+      var poc = i === 0 && !/^[„"“]/.test(t) ? '„' : '';
+      var kraj = i === zadnji && !/[“"”]$/.test(t) ? '“' : '';
+      return '<p style="margin:' + (i ? '6px' : '0') + ' 0 0 0;font-family:' + F + ';font-size:14px;line-height:22px;color:' + C.slate900 + ';">' + poc + r + kraj + '</p>';
+    }).join('');
+    return tablica(
+      '<tr><td style="padding:0 0 6px 0;font-family:' + M + ';font-size:12px;line-height:18px;font-weight:700;color:' + C.sky700 + ';">' +
+      '<span style="color:' + C.sky + ';">&sect;</span>&nbsp;' + esc(oznaka) + '</td></tr>' +
+      '<tr><td bgcolor="' + C.bg + '" style="background-color:' + C.bg + ';border-left:3px solid ' + C.slate900 + ';padding:12px 16px;">' + citat + '</td></tr>'
+    ) + IZA;
+  }
+
+  /* ---------- usklađivanje cijelog maila s brandom ----------
+     Dira samo tekst koji je napisan u ovom mailu. Staje na citatu odgovora ili potpisu
+     i ne dira tablice (naši blokovi, potpis, tablice iz Worda). */
+  var GRANICA = '#divRplyFwdMsg, #appendonsend, #mail-editor-reference-message-container, #OLK_SRC_BODY_SECTION, ' +
+    'blockquote, .gmail_quote, hr, #Signature, #signature, [id^="Signature"], [id^="signature"], [id="ms-outlook-mobile-signature"]';
+  var DOPUSTENE_BOJE = BOJE_TEKSTA.map(function (b) { return b.hex.toLowerCase(); }).concat([C.sky.toLowerCase()]);
+  var DOPUSTENE_POZADINE = Object.keys(SIGNAL).map(function (k) { return SIGNAL[k].pozadina.toLowerCase(); }).concat([C.bg.toLowerCase()]);
+
+  function hex(boja) {
+    if (!boja) return '';
+    boja = boja.trim().toLowerCase();
+    var m = boja.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+    if (m) return '#' + [m[1], m[2], m[3]].map(function (x) { return ('0' + parseInt(x, 10).toString(16)).slice(-2); }).join('');
+    if (/^#[0-9a-f]{3}$/.test(boja)) return '#' + boja[1] + boja[1] + boja[2] + boja[2] + boja[3] + boja[3];
+    return boja;
+  }
+
+  function uskladi(korijen) {
+    var granica = korijen.querySelector(GRANICA);
+    var promjena = 0;
+    function preskoci(el) {
+      if (el.closest('table')) return true;
+      /* omotač koji sadrži i citat: ne diraj, inače bi se stil prelio na citat */
+      if (granica && el.contains(granica)) return true;
+      if (granica && (el === granica || granica.contains(el) ||
+        (granica.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING))) return true;
+      return false;
+    }
+    /* <font> → <span>, zadrži samo dopuštenu boju */
+    Array.prototype.slice.call(korijen.querySelectorAll('font')).forEach(function (f) {
+      if (preskoci(f)) return;
+      var sp = f.ownerDocument.createElement('span');
+      var b = hex(f.getAttribute('color'));
+      if (b && DOPUSTENE_BOJE.indexOf(b) !== -1) sp.style.color = b;
+      while (f.firstChild) sp.appendChild(f.firstChild);
+      f.parentNode.replaceChild(sp, f);
+      promjena++;
+    });
+    var BLOK = /^(P|DIV|LI|UL|OL)$/;
+    Array.prototype.slice.call(korijen.querySelectorAll('p, div, span, li, ul, ol, b, strong, i, em, u, a, h1, h2, h3, h4, h5, h6')).forEach(function (el) {
+      if (preskoci(el)) return;
+      var st = el.style, t = el.tagName.toUpperCase(), naslovni = /^H\d$/.test(t) || !!el.closest('h1,h2,h3,h4,h5,h6');
+      var prije = el.getAttribute('style') || '';
+      st.fontFamily = F;
+      if (!naslovni) {
+        if (BLOK.test(t)) { st.fontSize = '14px'; st.lineHeight = '22px'; }
+        else st.removeProperty('font-size');
+      }
+      var c = hex(st.color);
+      if (c && DOPUSTENE_BOJE.indexOf(c) === -1) st.removeProperty('color');
+      if (BLOK.test(t) && !st.color) st.color = C.slate700;
+      if (t === 'A') st.color = C.sky700;
+      var bg = hex(st.backgroundColor);
+      if (bg && DOPUSTENE_POZADINE.indexOf(bg) === -1) { st.removeProperty('background-color'); st.removeProperty('background'); }
+      el.removeAttribute('face');
+      if ((el.getAttribute('style') || '') !== prije) promjena++;
+    });
+    return promjena;
+  }
+
   /* Boja i isticanje označenog teksta */
   function obojiTekst(html, hex) {
     return '<span style="color:' + hex + ';">' + html + '</span>';
@@ -258,7 +341,7 @@ var P = (function () {
     C: C, SIGNAL: SIGNAL, BOJE_TEKSTA: BOJE_TEKSTA, esc: esc, tekst: tekst,
     redoviIzHtml: redoviIzHtml, redoviIzTeksta: redoviIzTeksta,
     naslov: naslov, podnaslov: podnaslov, lista: lista, brojevi: brojevi, napomena: napomena, ukratko: ukratko,
-    rok: rok, postupak: postupak, koraci: koraci, razdjelnik: razdjelnik,
+    rok: rok, postupak: postupak, koraci: koraci, razdjelnik: razdjelnik, odredba: odredba, uskladi: uskladi,
     obojiTekst: obojiTekst, istakni: istakni
   };
 })();

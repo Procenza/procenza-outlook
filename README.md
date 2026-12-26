@@ -7,6 +7,8 @@ Panel s bojama i gotovim blokovima PROCENZA za mailove. Otvara se dok pišeš ma
 - **Napomena:** okvir s bočnom trakom u četiri signalne boje.
 - **Blokovi:** naslov odjeljka, podnaslov `//`, lista, numerirana lista, ukratko, podaci o postupku, sljedeći koraci, razdjelnik.
 - **Rok:** upišeš datum, sat i opis, pa ubaciš okvir s rokom.
+- **Odredba propisa:** oznaka članka (npr. `čl. 266. st. 1. ZJN 2016`) i citat ispod. Ako je prvi označeni red oznaka članka, ona se uzme sama.
+- **Uskladi mail s brandom:** font i boje u tekstu koji si napisao prebaci na brand. Citirani mail, potpis i tablice ostaju; gumb *Poništi usklađivanje* vraća kako je bilo.
 
 **Označeni tekst ide u blok.** Napišeš tekst, označiš ga i klikneš blok: svaki označeni red postane stavka liste,
 odlomak napomene, red podnaslova ili zadatak. Kod „Podaci o postupku" redovi oblika `Naručitelj: Grad X` postanu dva stupca.
