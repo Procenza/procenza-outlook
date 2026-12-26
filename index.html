@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROCENZA — blokovi za mail</title>
+<link rel="icon" href="assets/icon-32.png">
+<link rel="stylesheet" href="panel.css">
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+</head>
+<body>
+<div class="okvir">
+  <main class="panel" aria-label="PROCENZA panel">
+    <header class="glava">
+      <img src="assets/icon-32.png" alt="" width="24" height="24">
+      <div>
+        <div class="glava-ime">PROCENZA</div>
+        <div class="glava-pod">Boje i blokovi za mail</div>
+      </div>
+    </header>
+
+    <section class="odjeljak">
+      <h2>Boja teksta <span class="pomoc">označi tekst, pa klikni</span></h2>
+      <div class="boje" id="boje"></div>
+    </section>
+
+    <section class="odjeljak">
+      <h2>Istakni</h2>
+      <div class="istakni" id="istakni"></div>
+      <button class="tekst-gumb" id="ocisti" type="button">Ukloni oblikovanje s označenog</button>
+    </section>
+
+    <section class="odjeljak">
+      <h2>Napomena</h2>
+      <div class="napomene" id="napomene"></div>
+    </section>
+
+    <section class="odjeljak">
+      <h2>Blokovi</h2>
+      <div class="blokovi" id="blokovi"></div>
+    </section>
+
+    <section class="odjeljak">
+      <h2>Rok</h2>
+      <div class="rok-forma">
+        <label>Datum<input type="date" id="rok-datum"></label>
+        <label>Sat<input type="text" id="rok-sat" placeholder="12:00" maxlength="12"></label>
+        <label class="puno">Što<input type="text" id="rok-opis" placeholder="Rok za dostavu ponuda"></label>
+        <button class="gumb" id="rok-ubaci" type="button">Ubaci rok</button>
+      </div>
+    </section>
+
+    <div class="poruka" id="poruka" role="status" aria-live="polite"></div>
+  </main>
+
+  <section class="demo" id="demo" hidden aria-label="Pregled maila">
+    <div class="demo-traka">Pregled: ovako bi izgledao mail. Klikni u tekst pa na element lijevo.</div>
+    <div class="demo-mail" id="demo-mail" contenteditable="true">
+      <p>Poštovani,</p>
+      <p>u nastavku su glavni nalazi pregleda dokumentacije o nabavi.</p>
+      <p><br></p>
+      <p>Lijep pozdrav,</p>
+    </div>
+  </section>
+</div>
+
+<script src="blokovi.js"></script>
+<script src="panel.js"></script>
+</body>
+</html>
