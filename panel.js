@@ -55,35 +55,12 @@
     });
   }
 
-  function cistiTekst(s) {
-    var d = document.createElement('div');
-    d.innerHTML = String(s || '');
-    return (d.textContent || '').replace(/\s+/g, ' ').trim();
-  }
-
-  function jeLiUNaslovu(html) {
-    return new Promise(function (ok) {
-      var sel = cistiTekst(html);
-      if (!item().subject || !item().subject.getAsync) return ok(false);
-      item().subject.getAsync(function (r) {
-        if (r.status !== Office.AsyncResultStatus.Succeeded) return ok(false);
-        var naslov = cistiTekst(r.value);
-        ok(!!sel && naslov.indexOf(sel) !== -1);
-      });
-    });
-  }
-
   function zaOznaceno(fn) {
     if (!uOutlooku) return demoZaOznaceno(fn);
     oznacenoHtml().then(function (v) {
       if (!v.data || !String(v.data).replace(/<[^>]*>|&nbsp;|\s/g, '')) throw new Error('Prvo označi tekst u mailu.');
-      /* Outlook za Mac zna javiti „subject" i kad je tekst označen u tijelu maila.
-         Zato vjerujemo tome samo ako se označeni tekst stvarno nalazi u naslovu. */
-      if (v.sourceProperty !== 'subject') return upisi(fn(v.data));
-      return jeLiUNaslovu(v.data).then(function (uNaslovu) {
-        if (uNaslovu) throw new Error('Boje rade samo u tekstu maila, ne u naslovu.');
-        return upisi(fn(v.data));
-      });
+      /* Ne provjeravamo izvor (naslov/tijelo): Outlook za Mac ga javlja krivo. */
+      return upisi(fn(v.data));
     }).then(function () { poruka('Gotovo.'); }, function (e) { poruka((e && e.message) || 'Nije uspjelo.', true); });
   }
 
