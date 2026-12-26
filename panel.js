@@ -55,19 +55,45 @@
     });
   }
 
-  function zaOznaceno(fn) {
-    if (!uOutlooku) return demoZaOznaceno(fn);
-    oznacenoHtml().then(function (v) {
-      if (!v.data || !String(v.data).replace(/<[^>]*>|&nbsp;|\s/g, '')) throw new Error('Prvo označi tekst u mailu.');
-      /* Ne provjeravamo izvor (naslov/tijelo): Outlook za Mac ga javlja krivo. */
-      return upisi(fn(v.data));
-    }).then(function () { poruka('Gotovo.'); }, function (e) { poruka((e && e.message) || 'Nije uspjelo.', true); });
+  /* Označeni tekst: {html, redovi}. Ako ništa nije označeno, redovi = []. */
+  function odabir() {
+    if (!uOutlooku) return Promise.resolve(demoOdabir());
+    return oznaceno(Office.CoercionType.Html).then(function (v) {
+      var html = String(v.data || '');
+      return { html: html, redovi: P.redoviIzHtml(html) };
+    }).catch(function () {
+      return oznaceno(Office.CoercionType.Text).then(function (v) {
+        var redovi = P.redoviIzTeksta(v.data);
+        return { html: redovi.join('<br>'), redovi: redovi };
+      });
+    }).catch(function () { return { html: '', redovi: [] }; });
   }
 
-  function ubaci(html, naziv) {
-    if (!uOutlooku) { demoUbaci(html); poruka(naziv + ': ubačeno.'); return; }
-    upisi(html).then(function () { poruka(naziv + ': ubačeno.'); },
-      function (e) { poruka((e && e.message) || 'Nije uspjelo. Klikni u tekst maila pa pokušaj ponovno.', true); });
+  function pisi(html) {
+    if (!uOutlooku) { demoUbaci(html); return Promise.resolve(); }
+    return upisi(html);
+  }
+
+  function greska(e) {
+    poruka((e && e.message) || 'Nije uspjelo. Klikni u tekst maila pa pokušaj ponovno.', true);
+  }
+
+  /* Boja / isticanje: radi samo nad označenim tekstom. */
+  function zaOznaceno(fn) {
+    odabir().then(function (sel) {
+      if (!sel.redovi.length) throw new Error('Prvo označi tekst u mailu.');
+      return pisi(fn(sel.html));
+    }).then(function () { poruka('Gotovo.'); }, greska);
+  }
+
+  /* Blok: s označenim tekstom ga pretvori u blok; bez njega ubaci prazan blok. */
+  function primijeni(gradi, naziv) {
+    odabir().then(function (sel) {
+      var imaOdabir = sel.redovi.length > 0;
+      return pisi(gradi(sel.redovi, sel)).then(function () {
+        poruka(naziv + (imaOdabir ? ': označeni tekst je složen u blok.' : ': ubačen prazan blok.'));
+      });
+    }).catch(greska);
   }
 
   function ocisti() {
@@ -101,13 +127,12 @@
     return s;
   }
   function demoUbaci(html) { vratiOdabir(); document.execCommand('insertHTML', false, html); }
-  function demoZaOznaceno(fn) {
+  function demoOdabir() {
     var s = vratiOdabir();
-    if (!s.rangeCount || s.isCollapsed) return poruka('Prvo označi tekst u mailu.', true);
+    if (!s.rangeCount || s.isCollapsed) return { html: '', redovi: [] };
     var d = document.createElement('div');
     d.appendChild(s.getRangeAt(0).cloneContents());
-    document.execCommand('insertHTML', false, fn(d.innerHTML));
-    poruka('Gotovo.');
+    return { html: d.innerHTML, redovi: P.redoviIzHtml(d.innerHTML) };
   }
 
   /* ---------- gradnja panela ---------- */
@@ -143,27 +168,33 @@
   ['kriticno', 'potvrdeno', 'upozorenje', 'info'].forEach(function (k) {
     var s = P.SIGNAL[k];
     var b = gumb($('napomene'), 'napomena-gumb', s.oznaka + '<span>' + opisNapomene[k] + '</span>', null,
-      function () { ubaci(P.napomena(k), 'Napomena'); });
+      function () { primijeni(function (r) { return P.napomena(k, r); }, s.naziv); });
     b.style.background = s.pozadina; b.style.borderLeftColor = s.traka; b.style.color = s.tekst;
   });
 
   [
-    ['naslov', 'Naslov odjeljka', 'kratki naslov s crtom', function () { return P.naslov(); }],
-    ['lista', 'Lista', 'stavke sa Sky kvadratićem', function () { return P.lista(); }],
-    ['brojevi', 'Numerirana lista', '01, 02, 03', function () { return P.brojevi(); }],
-    ['ukratko', 'Ukratko', 'sažetak na vrhu maila', function () { return P.ukratko(); }],
-    ['postupak', 'Podaci o postupku', 'naručitelj, predmet, rok', function () { return P.postupak(); }],
-    ['koraci', 'Sljedeći koraci', 'zadatak, tko, do kada', function () { return P.koraci(); }],
-    ['razdjelnik', 'Razdjelnik', 'tanka crta', function () { return P.razdjelnik(); }]
+    ['naslov', 'Naslov odjeljka', 'kratki naslov s crtom', P.naslov],
+    ['podnaslov', 'Podnaslov //', '// što sam maknuo', P.podnaslov],
+    ['lista', 'Lista', 'svaki red postaje stavka', P.lista],
+    ['brojevi', 'Numerirana lista', '01, 02, 03', P.brojevi],
+    ['ukratko', 'Ukratko', 'sažetak na vrhu maila', P.ukratko],
+    ['postupak', 'Podaci o postupku', 'redovi „Naručitelj: …"', P.postupak],
+    ['koraci', 'Sljedeći koraci', 'svaki red postaje zadatak', P.koraci],
+    /* razdjelnik ne smije pojesti označeni tekst: vrati ga ispred crte */
+    ['razdjelnik', 'Razdjelnik', 'tanka crta', function (r, sel) { return (sel && sel.html ? sel.html : '') + P.razdjelnik(); }]
   ].forEach(function (x) {
     gumb($('blokovi'), 'blok',
       '<span class="blok-ikona ik-' + x[0] + '"></span><span><span class="blok-ime">' + x[1] + '</span><span class="blok-opis">' + x[2] + '</span></span>',
-      null, function () { ubaci(x[3](), x[1]); });
+      null, function () { primijeni(x[3], x[1]); });
   });
 
   $('rok-ubaci').addEventListener('mousedown', function (e) { if (!uOutlooku) e.preventDefault(); });
   $('rok-ubaci').addEventListener('click', function () {
-    ubaci(P.rok($('rok-datum').value, $('rok-sat').value.trim(), $('rok-opis').value.trim()), 'Rok');
+    var opis = $('rok-opis').value.trim();
+    /* bez upisanog opisa, označeni tekst postaje opis roka */
+    primijeni(function (r) {
+      return P.rok($('rok-datum').value, $('rok-sat').value.trim(), opis ? P.esc(opis) : r.join(' '));
+    }, 'Rok');
   });
   $('ocisti').addEventListener('mousedown', function (e) { e.preventDefault(); });
   $('ocisti').addEventListener('click', ocisti);

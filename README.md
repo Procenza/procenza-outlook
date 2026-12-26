@@ -5,8 +5,13 @@ Panel s bojama i gotovim blokovima PROCENZA za mailove. Otvara se dok pišeš ma
 - **Boja teksta:** označi tekst, klikni boju (Slate 900, Slate 700, Sky 700, bordo, petrol, jantar).
 - **Istakni:** označeni tekst dobije signalnu pozadinu (kritično, potvrđeno, upozorenje, info).
 - **Napomena:** okvir s bočnom trakom u četiri signalne boje.
-- **Blokovi:** naslov odjeljka, lista, numerirana lista, ukratko, podaci o postupku, sljedeći koraci, razdjelnik.
+- **Blokovi:** naslov odjeljka, podnaslov `//`, lista, numerirana lista, ukratko, podaci o postupku, sljedeći koraci, razdjelnik.
 - **Rok:** upišeš datum, sat i opis, pa ubaciš okvir s rokom.
+
+**Označeni tekst ide u blok.** Napišeš tekst, označiš ga i klikneš blok: svaki označeni red postane stavka liste,
+odlomak napomene, red podnaslova ili zadatak. Kod „Podaci o postupku" redovi oblika `Naručitelj: Grad X` postanu dva stupca.
+Podebljano, kurziv, podcrtano i linkovi ostaju; ostalo oblikovanje se zamijeni brand stilom.
+Bez označenog teksta blok se ubaci prazan, s primjerom teksta.
 
 Blokovi su građeni tablicama i inline stilovima, da ih ispravno vidi i primatelj u Outlooku na Windowsima.
 

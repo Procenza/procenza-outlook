@@ -64,6 +64,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--sky); outli
 /* mini sličice blokova */
 .ik-naslov::before { content: ""; position: absolute; left: 5px; top: 8px; width: 5px; height: 5px; background: var(--sky); }
 .ik-naslov::after { content: ""; position: absolute; left: 13px; right: 5px; top: 9px; height: 3px; background: var(--slate-900); box-shadow: -8px 7px 0 -1px var(--line), 0 7px 0 -1px var(--line); }
+.ik-podnaslov::before { content: "//"; position: absolute; left: 4px; top: 5px; font: 700 10px/12px "JetBrains Mono", "Courier New", monospace; color: var(--sky); }
+.ik-podnaslov::after { content: ""; position: absolute; left: 17px; right: 4px; top: 10px; height: 3px; background: var(--slate-900); }
 .ik-lista { background:
   linear-gradient(var(--sky),var(--sky)) 5px 6px/4px 4px no-repeat,
   linear-gradient(var(--sky),var(--sky)) 5px 12px/4px 4px no-repeat,
